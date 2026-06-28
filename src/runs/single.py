@@ -225,6 +225,10 @@ def run_single(
             save_artifacts(run_artifacts, failed_trace_path)
         except Exception:
             pass
+        # Drop the exception cause chain: some provider errors (e.g. litellm
+        # BadRequestError) are NOT picklable back across the run ProcessPool, and a
+        # chained __cause__ breaks the whole pool (BrokenProcessPool) on unpickle.
+        # The message already embeds the type + str, so no diagnostic is lost.
         raise RuntimeError(
             f"[{phase} {human_run_number}, ID {run_group_id}] {type(exc).__name__}: {exc}"
-        ) from exc
+        ) from None

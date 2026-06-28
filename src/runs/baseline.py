@@ -434,9 +434,11 @@ def run_baseline(
                     exc,
                     exc_info=True,
                 )
+                # See single.py: drop the cause chain so a non-picklable provider
+                # error (litellm BadRequestError) cannot break the ProcessPool on unpickle.
                 raise RuntimeError(
                     f"Baseline instance {i + 1}/{num_instances} failed: {exc}"
-                ) from exc
+                ) from None
             record_baseline_outcome(
                 i,
                 outcome,
